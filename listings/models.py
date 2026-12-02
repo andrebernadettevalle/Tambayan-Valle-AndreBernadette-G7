@@ -1,5 +1,6 @@
 from django.db import models
 from django.conf import settings
+from django.db.models import Q
 
 
 class Listing(models.Model):
@@ -38,6 +39,21 @@ class Listing(models.Model):
 
     class Meta:
         ordering = ['-created_at']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['owner', 'title'],
+                condition=Q(status='open'),
+                name='unique_open_listing_title_per_owner',
+            ),
+            models.CheckConstraint(
+                condition=~Q(title=''),
+                name='listing_title_not_empty',
+            ),
+            models.CheckConstraint(
+                condition=~Q(location=''),
+                name='listing_location_not_empty',
+            ),
+        ]
 
     def __str__(self):
         return f"[{self.get_listing_type_display()}] {self.title} by {self.owner.username}"

@@ -15,12 +15,11 @@ class ListingForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         self.user = kwargs.pop('user', None)
         super().__init__(*args, **kwargs)
-        # Hide status field on initial creation; default is 'open'
         if not self.instance.pk:
             self.fields.pop('status')
 
     def clean_title(self):
-        title = self.cleaned_data.get('title', '').strip()
+        title = ' '.join(self.cleaned_data.get('title', '').split())
         if len(title) < 4:
             raise forms.ValidationError("Title must be at least 4 characters long.")
         if self.user:
@@ -36,3 +35,9 @@ class ListingForm(forms.ModelForm):
         if len(description) < 10:
             raise forms.ValidationError("Please provide a slightly more detailed description (at least 10 characters).")
         return description
+
+    def clean_location(self):
+        location = ' '.join(self.cleaned_data.get('location', '').split())
+        if len(location) < 3:
+            raise forms.ValidationError("Location must be at least 3 characters long.")
+        return location
