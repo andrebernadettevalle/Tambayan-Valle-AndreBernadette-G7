@@ -9,6 +9,11 @@ TAMBAYAN is a neighborhood mutual-aid platform where residents can post skills o
   - **Update**: Listing owners can edit their own listings and toggle status between `Open` and `Fulfilled`.
   - **Delete**: Owners can delete their own posts, and administrators can moderate/remove inappropriate listings from the Admin Dashboard.
 
+## Hardening & Reliability (Project Development 3)
+- Environment-based configuration (`SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`) via `.env`.
+- Database constraints (`CheckConstraint`, `UniqueConstraint`), transaction wrapping, and ownership/role checks in views.
+- Custom `404` and `500` error templates and pagination on listing views.
+
 ## Standard Features (Project Development 1)
 - Account Registration (`Resident` and `Admin` roles)
 - Login / Logout
