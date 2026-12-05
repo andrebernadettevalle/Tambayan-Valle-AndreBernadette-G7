@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}TAMBAYAN — Community Skill & Resource Portal{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    .tambayan-bg {
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(at 12% 8%, rgba(16, 185, 129, 0.14) 0px, transparent 48%),
+        radial-gradient(at 88% 18%, rgba(4, 120, 87, 0.10) 0px, transparent 45%),
+        radial-gradient(at 50% 100%, rgba(20, 184, 166, 0.08) 0px, transparent 52%),
+        radial-gradient(rgba(148, 163, 184, 0.24) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px;
+      background-attachment: fixed;
+    }
+  </style>
+</head>
+<body class="min-h-screen tambayan-bg text-slate-800 antialiased flex flex-col">
+  <!-- Sticky Top Navbar -->
+  <header class="sticky top-0 z-30 bg-brand-700 text-white shadow-sm border-b border-brand-800/40">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="{% url 'listing-list' %}" class="flex items-center gap-2.5 font-extrabold tracking-tight text-lg sm:text-xl">
+        <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 text-white font-bold shadow-inner">
+          T
+        </span>
+        <span>TAMBAYAN</span>
+      </a>
+
+      <nav class="flex items-center gap-1 sm:gap-1.5 text-sm font-medium">
+        {% if user.is_authenticated %}
+          {% if user.role == 'admin' %}
+            <a href="{% url 'admin-dashboard' %}" class="px-3 py-2 rounded-lg hover:bg-white/10 transition hidden md:inline-flex {% if request.resolver_match.url_name == 'admin-dashboard' %}bg-white/15 font-semibold{% endif %}">
+              Dashboard
+            </a>
+          {% else %}
+            <a href="{% url 'resident-dashboard' %}" class="px-3 py-2 rounded-lg hover:bg-white/10 transition hidden md:inline-flex {% if request.resolver_match.url_name == 'resident-dashboard' %}bg-white/15 font-semibold{% endif %}">
+              Dashboard
+            </a>
+          {% endif %}
+
+          <a href="{% url 'listing-list' %}" class="px-3 py-2 rounded-lg hover:bg-white/10 transition {% if request.resolver_match.url_name == 'listing-list' %}bg-white/15 font-semibold{% endif %}">
+            Community Feed
+          </a>
+          <a href="{% url 'my-listings' %}" class="px-3 py-2 rounded-lg hover:bg-white/10 transition hidden sm:inline-flex {% if request.resolver_match.url_name == 'my-listings' %}bg-white/15 font-semibold{% endif %}">
+            My Listings
+          </a>
+          <a href="{% url 'profile' %}" class="px-3 py-2 rounded-lg hover:bg-white/10 transition hidden sm:inline-flex {% if request.resolver_match.url_name == 'profile' %}bg-white/15 font-semibold{% endif %}">
+            My Profile
+          </a>
+
+          <a href="{% url 'listing-create' %}" class="ml-1.5 inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-brand-800 font-semibold shadow-xs hover:bg-brand-50 transition">
+            <span>+ Post Listing</span>
+          </a>
+
+          <form action="{% url 'logout' %}" method="post" class="inline ml-1">
+            {% csrf_token %}
+            <button type="submit" class="px-3 py-2 rounded-lg text-white/90 hover:text-white hover:bg-white/10 transition cursor-pointer">
+              Logout
+            </button>
+          </form>
+        {% else %}
+          <a href="{% url 'listing-list' %}" class="px-3 py-2 rounded-lg hover:bg-white/10 transition">
+            Community Feed
+          </a>
+          <a href="{% url 'login' %}" class="px-3 py-2 rounded-lg hover:bg-white/10 transition">
+            Login
+          </a>
+          <a href="{% url 'register' %}" class="ml-1 inline-flex items-center rounded-lg bg-white px-3.5 py-2 text-brand-800 font-semibold hover:bg-brand-50 transition">
+            Join
+          </a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <!-- Flash Messages -->
+  {% if messages %}
+    <div class="max-w-6xl w-full mx-auto px-4 sm:px-6 pt-5 space-y-2">
+      {% for message in messages %}
+        <div class="rounded-xl border px-4 py-3 text-sm font-medium shadow-xs flex items-center gap-2.5 {% if message.tags == 'error' or message.tags == 'warning' %}bg-amber-50/95 border-amber-200 text-amber-900{% else %}bg-brand-50/95 border-brand-200 text-brand-900{% endif %}">
+          <span class="h-2 w-2 rounded-full {% if message.tags == 'error' or message.tags == 'warning' %}bg-amber-500{% else %}bg-brand-600{% endif %}"></span>
+          <span>{{ message }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="border-t border-slate-200/80 bg-white/80 backdrop-blur-xs py-5 text-center text-xs text-slate-500">
+    TAMBAYAN — Neighborhood Skill & Resource Sharing Portal
+  </footer>
+</body>
+</html>

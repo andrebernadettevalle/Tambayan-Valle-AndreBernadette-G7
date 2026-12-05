@@ -1,134 +1,176 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Community Listings - TAMBAYAN</title>
-    <style>
-        body { font-family: system-ui, -apple-system, sans-serif; background: #f5f5f5; margin: 0; color: #222; }
-        nav { background: #fff; border-bottom: 1px solid #ddd; padding: 14px 32px; display: flex; justify-content: space-between; align-items: center; }
-        .brand { font-weight: 700; font-size: 18px; }
-        .nav-actions { display: flex; gap: 16px; align-items: center; }
-        .nav-actions a { color: #2563eb; text-decoration: none; font-size: 14px; font-weight: 500; }
-        .nav-actions button { background: #dc2626; color: #fff; border: none; padding: 7px 14px; border-radius: 5px; cursor: pointer; font-size: 13px; }
-        .container { max-width: 900px; margin: 32px auto; padding: 0 16px; }
-        .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        .btn-primary { background: #2563eb; color: #fff; text-decoration: none; padding: 9px 16px; border-radius: 5px; font-size: 14px; font-weight: 600; }
-        .filter-form { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 14px; margin-bottom: 18px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-        .filter-form input, .filter-form select { padding: 8px 10px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px; font-family: inherit; }
-        .filter-form input { flex: 2; min-width: 180px; }
-        .filter-form select { flex: 1; min-width: 130px; }
-        .btn-reset { padding: 9px 12px; border: 1px solid #ccc; border-radius: 5px; text-decoration: none; color: #333; font-size: 14px; background: #fff; }
-        .card { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 20px; margin-bottom: 14px; }
-        .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-        .badge { padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; }
-        .badge-offer { background: #dcfce7; color: #15803d; }
-        .badge-need { background: #fef3c7; color: #b45309; }
-        .badge-status { background: #e5e7eb; color: #374151; margin-left: 6px; }
-        .card h3 { margin: 6px 0; font-size: 18px; }
-        .card h3 a { color: #111; text-decoration: none; }
-        .card h3 a:hover { color: #2563eb; }
-        .meta { font-size: 13px; color: #666; margin-bottom: 10px; }
-        .messages { padding: 10px 14px; border-radius: 5px; background: #dcfce7; color: #15803d; font-size: 13px; margin-bottom: 16px; }
-        .pagination { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; padding: 12px 16px; background: #fff; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; }
-        .pagination-links { display: flex; gap: 10px; }
-        .pagination a { padding: 6px 12px; border: 1px solid #ccc; border-radius: 5px; text-decoration: none; color: #2563eb; font-weight: 500; background: #fff; }
-        .pagination a:hover { background: #f3f4f6; }
-    </style>
-</head>
-<body>
-    <nav>
-        <span class="brand">TAMBAYAN</span>
-        <div class="nav-actions">
-            {% if user.role == 'admin' %}
-                <a href="{% url 'admin-dashboard' %}">Dashboard</a>
-            {% else %}
-                <a href="{% url 'resident-dashboard' %}">Dashboard</a>
-            {% endif %}
-            <a href="{% url 'listing-list' %}">Community Feed</a>
-            <a href="{% url 'my-listings' %}">My Listings</a>
-            <a href="{% url 'profile' %}">My Profile</a>
-            <form action="{% url 'logout' %}" method="post" style="margin:0;">
-                {% csrf_token %}
-                <button type="submit">Logout</button>
-            </form>
-        </div>
-    </nav>
+{% extends "base.html" %}
 
-    <div class="container">
-        {% if messages %}
-            <div class="messages">
-                {% for message in messages %}{{ message }}{% endfor %}
-            </div>
-        {% endif %}
+{% block title %}Community Feed — TAMBAYAN{% endblock %}
 
-        <div class="header-row">
-            <h1 style="margin:0; font-size:22px;">Skill & Resource Listings</h1>
-            <a href="{% url 'listing-create' %}" class="btn-primary">+ Post Skill / Resource</a>
-        </div>
-
-        <form method="GET" class="filter-form">
-            <input type="text" name="q" value="{{ query }}" placeholder="Search title, keyword, or purok/barangay...">
-            <select name="type">
-                <option value="">All Types</option>
-                {% for val, label in type_choices %}
-                    <option value="{{ val }}" {% if selected_type == val %}selected{% endif %}>{{ label }}</option>
-                {% endfor %}
-            </select>
-            <select name="category">
-                <option value="">All Categories</option>
-                {% for val, label in category_choices %}
-                    <option value="{{ val }}" {% if selected_category == val %}selected{% endif %}>{{ label }}</option>
-                {% endfor %}
-            </select>
-            <select name="status">
-                <option value="">All Statuses</option>
-                {% for val, label in status_choices %}
-                    <option value="{{ val }}" {% if selected_status == val %}selected{% endif %}>{{ label }}</option>
-                {% endfor %}
-            </select>
-            <button type="submit" class="btn-primary" style="border:none; cursor:pointer;">Filter</button>
-            {% if query or selected_type or selected_category or selected_status %}
-                <a href="{% url 'listing-list' %}" class="btn-reset">Reset</a>
-            {% endif %}
-        </form>
-
-        {% for listing in listings %}
-            <div class="card">
-                <div class="card-top">
-                    <div>
-                        <span class="badge {% if listing.listing_type == 'offer' %}badge-offer{% else %}badge-need{% endif %}">
-                            {{ listing.get_listing_type_display }}
-                        </span>
-                        <span class="badge badge-status">{{ listing.get_category_display }}</span>
-                        <span class="badge badge-status">{{ listing.get_status_display }}</span>
-                    </div>
-                    <span class="meta">{{ listing.created_at|date:"M d, Y" }}</span>
-                </div>
-                <h3><a href="{% url 'listing-detail' listing.pk %}">{{ listing.title }}</a></h3>
-                <p style="margin: 6px 0 10px; font-size: 14px; color: #444;">{{ listing.description|truncatewords:28 }}</p>
-                <div class="meta">
-                    Posted by <strong>{{ listing.owner.get_full_name|default:listing.owner.username }}</strong> · Location: {{ listing.location }}
-                </div>
-            </div>
-        {% empty %}
-            <div class="card">
-                <p style="margin:0; color:#666;">No matching listings found.</p>
-            </div>
-        {% endfor %}
-
-        {% if page_obj.has_other_pages %}
-            <div class="pagination">
-                <span style="color:#555;">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
-                <div class="pagination-links">
-                    {% if page_obj.has_previous %}
-                        <a href="?page={{ page_obj.previous_page_number }}{% if querystring %}&{{ querystring }}{% endif %}">« Previous</a>
-                    {% endif %}
-                    {% if page_obj.has_next %}
-                        <a href="?page={{ page_obj.next_page_number }}{% if querystring %}&{{ querystring }}{% endif %}">Next »</a>
-                    {% endif %}
-                </div>
-            </div>
-        {% endif %}
+{% block content %}
+  <!-- Page Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Community Feed</h1>
+      <p class="text-sm text-slate-500 mt-1">Discover skills, tools, and neighborhood support shared around your barangay.</p>
     </div>
-</body>
-</html>
+    <a href="{% url 'listing-create' %}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-brand-800 transition">
+      <span>+ Post Skill / Resource</span>
+    </a>
+  </div>
+
+  <!-- Search & Filter Bar -->
+  <form method="GET" class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs mb-7">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-center">
+      <!-- Search Input -->
+      <div class="lg:col-span-4 relative">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z" />
+        </svg>
+        <input
+          type="text"
+          name="q"
+          value="{{ query }}"
+          placeholder="Search title, keyword, or purok..."
+          class="w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:bg-white focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/15 transition"
+        />
+      </div>
+
+      <!-- Type Select -->
+      <div class="lg:col-span-2">
+        <select name="type" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-sm text-slate-700 focus:bg-white focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/15 transition">
+          <option value="">All Types</option>
+          {% for val, label in type_choices %}
+            <option value="{{ val }}" {% if selected_type == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Category Select -->
+      <div class="lg:col-span-3">
+        <select name="category" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-sm text-slate-700 focus:bg-white focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/15 transition">
+          <option value="">All Categories</option>
+          {% for val, label in category_choices %}
+            <option value="{{ val }}" {% if selected_category == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Status Select -->
+      <div class="lg:col-span-2">
+        <select name="status" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2.5 text-sm text-slate-700 focus:bg-white focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/15 transition">
+          <option value="">All Statuses</option>
+          {% for val, label in status_choices %}
+            <option value="{{ val }}" {% if selected_status == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Actions -->
+      <div class="lg:col-span-1 flex items-center gap-2">
+        <button type="submit" class="w-full rounded-xl bg-brand-700 px-3.5 py-2.5 text-sm font-semibold text-white hover:bg-brand-800 transition cursor-pointer">
+          Filter
+        </button>
+      </div>
+    </div>
+
+    {% if query or selected_type or selected_category or selected_status %}
+      <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+        <span>Showing filtered community listings</span>
+        <a href="{% url 'listing-list' %}" class="font-semibold text-brand-700 hover:text-brand-800 hover:underline">
+          Clear all filters
+        </a>
+      </div>
+    {% endif %}
+  </form>
+
+  <!-- Listings Grid -->
+  {% if listings %}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      {% for listing in listings %}
+        <article class="group bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs hover:shadow-md hover:border-brand-600/40 transition flex flex-col justify-between">
+          <div>
+            <!-- Top Badges & Date -->
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold {% if listing.listing_type == 'offer' %}bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20{% else %}bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-600/20{% endif %}">
+                  {{ listing.get_listing_type_display }}
+                </span>
+                <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium {% if listing.status == 'open' %}bg-sky-50 text-sky-700{% else %}bg-slate-100 text-slate-600{% endif %}">
+                  {{ listing.get_status_display }}
+                </span>
+              </div>
+              <span class="text-xs text-slate-400 shrink-0">{{ listing.created_at|date:"M d, Y" }}</span>
+            </div>
+
+            <!-- Category Pill -->
+            <div class="mb-2">
+              <span class="inline-block rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
+                {{ listing.get_category_display }}
+              </span>
+            </div>
+
+            <!-- Title & Description -->
+            <h2 class="text-base font-bold text-slate-900 group-hover:text-brand-700 transition leading-snug mb-2">
+              <a href="{% url 'listing-detail' listing.pk %}" class="focus:outline-none">
+                {{ listing.title }}
+              </a>
+            </h2>
+            <p class="text-sm text-slate-600 leading-relaxed line-clamp-3 mb-4">
+              {{ listing.description|truncatewords:24 }}
+            </p>
+          </div>
+
+          <!-- Card Footer: Author & Purok -->
+          <div class="pt-3.5 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-800 font-bold uppercase">
+                {{ listing.owner.username|slice:":1" }}
+              </span>
+              <span class="font-medium text-slate-700 truncate">
+                {{ listing.owner.get_full_name|default:listing.owner.username }}
+              </span>
+            </div>
+            <span class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-slate-600 font-medium shrink-0">
+              <svg class="w-3.5 h-3.5 text-brand-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10Z" />
+                <circle cx="12" cy="11" r="2" />
+              </svg>
+              {{ listing.location }}
+            </span>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <!-- Empty State -->
+    <div class="bg-white border border-slate-200 rounded-2xl p-12 text-center shadow-xs">
+      <div class="mx-auto mb-3 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-700">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z" />
+        </svg>
+      </div>
+      <h3 class="text-base font-bold text-slate-900">No matching listings found</h3>
+      <p class="text-sm text-slate-500 mt-1 mb-5">Try adjusting your search keywords or clearing active filters.</p>
+      <a href="{% url 'listing-list' %}" class="inline-flex items-center rounded-xl bg-brand-700 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-800 transition">
+        Reset Filters
+      </a>
+    </div>
+  {% endif %}
+
+  <!-- Pagination -->
+  {% if page_obj.has_other_pages %}
+    <div class="mt-8 bg-white border border-slate-200 rounded-2xl px-5 py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm shadow-xs">
+      <span class="text-slate-500">
+        Page <strong class="text-slate-800">{{ page_obj.number }}</strong> of <strong class="text-slate-800">{{ page_obj.paginator.num_pages }}</strong>
+      </span>
+      <div class="flex items-center gap-2">
+        {% if page_obj.has_previous %}
+          <a href="?page={{ page_obj.previous_page_number }}{% if querystring %}&{{ querystring }}{% endif %}" class="rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 transition">
+            « Previous
+          </a>
+        {% endif %}
+        {% if page_obj.has_next %}
+          <a href="?page={{ page_obj.next_page_number }}{% if querystring %}&{{ querystring }}{% endif %}" class="rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 transition">
+            Next »
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+{% endblock %}
