@@ -2,6 +2,27 @@
 
 TAMBAYAN is a neighborhood mutual-aid platform where residents can post skills or resources they can offer (tutoring, home repairs, tool lending) or request help from neighbors.
 
+## Deployment
+
+- **Live Application URL:** https://tambayan-valle-andrebernadette-g7-production.up.railway.app
+- **GitHub Repository:** https://github.com/andrebernadettevalle/Tambayan-Valle-AndreBernadette-G7
+- **Hosting Platform:** Railway (deployed from `main` branch using Gunicorn)
+- **Database:** Supabase PostgreSQL (`tambayan-prod`)
+
+### Test Accounts (Test Passwords Only)
+
+| Role | Username | Test Password | Notes |
+| --- | --- | --- | --- |
+| Resident | `test` | `Tambayan2026` | Verified resident account with sample listings |
+| Admin / Staff | `admin_test` | `TambayanTest123` | Dedicated admin account with `is_staff` and `is_superuser` enabled for `/admin/` |
+
+### Deployment Steps Followed
+
+1. Provisioned a hosted PostgreSQL database on Supabase (`tambayan-prod`) and configured production settings (`DEBUG=False`, environment-based `SECRET_KEY` and `DATABASE_URL`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, and WhiteNoise for static files).
+2. Merged deployment changes through pull requests into `develop` and then into `main`.
+3. Connected the `main` branch to Railway, set environment variables in Railway, ran database migrations and `collectstatic`, and started the app with Gunicorn.
+4. Created test accounts, enabled staff/superuser flags where needed, and populated sample listings to verify the community feed and `/admin/`.
+
 ## Core Feature Implemented (Project Development 2)
 - **Skill / Resource Listing (Full Vertical Slice)**:
   - **Create**: Logged-in residents can post new skill/resource offers or needs with validation (title length, duplicate open title check, description length).
